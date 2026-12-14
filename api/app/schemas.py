@@ -48,7 +48,13 @@ class EventUpdate(BaseModel):
 
 
 class EventRead(EventBase):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
+    free_seats: int = Field(
+        examples=[38],
+        description="Лимит минус активные записи; считается одним запросом на всю страницу",
+    )
 
 
 class EventPage(BaseModel):
@@ -56,6 +62,15 @@ class EventPage(BaseModel):
     total: int
     page: int
     size: int
+
+
+class RegistrationRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_id: int
+    user_id: int
+    status: str
 
 
 class ErrorResponse(BaseModel):

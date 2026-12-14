@@ -9,10 +9,11 @@ from sqlalchemy import (
     Integer,
     Table,
     func,
+    select,
     text,
 )
 from sqlalchemy.dialects.postgresql import ExcludeConstraint
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, query_expression, relationship
 
 from app.db import Base
 
@@ -21,6 +22,13 @@ club_organizers = Table(
     Base.metadata,
     Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
     Column("club_id", ForeignKey("clubs.id", ondelete="CASCADE"), primary_key=True),
+)
+
+event_tags = Table(
+    "event_tags",
+    Base.metadata,
+    Column("event_id", ForeignKey("events.id", ondelete="CASCADE"), primary_key=True),
+    Column("tag_id", ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True, index=True),
 )
 
 
@@ -102,6 +110,24 @@ class Event(Base):
     club: Mapped[Club] = relationship()
     room: Mapped[Room] = relationship()
     author: Mapped[User] = relationship()
+    tags: Mapped[list["Tag"]] = relationship(secondary=event_tags, back_populates="events")
+
+    free_seats: Mapped[int | None] = query_expression()
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Tag(Base):
+    __tablename__ = "tags"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True)
+
+    events: Mapped[list[Event]] = relationship(secondary=event_tags, back_populates="tags")
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class Registration(Base):
@@ -125,3 +151,11 @@ class Registration(Base):
 
     event: Mapped[Event] = relationship()
     user: Mapped[User] = relationship()
+
+
+FREE_SEATS = Event.capacity - (
+    select(func.count())
+    .where(Registration.event_id == Event.id, Registration.status == "active")
+    .correlate(Event)
+    .scalar_subquery()
+)

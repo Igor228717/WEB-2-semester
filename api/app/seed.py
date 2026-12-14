@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 
 from app.db import SessionLocal
-from app.models import Club, Event, Registration, Room, User
+from app.models import Club, Event, Registration, Room, Tag, User
 
 TOMSK = timezone(timedelta(hours=7))
 
@@ -64,6 +64,17 @@ def main() -> None:
         )
         session.add_all([yandex, tournament, git, stalker, cancelled])
 
+        # Теги: четыре штуки, у мероприятия их может быть несколько.
+        lecture = Tag(name="лекция")
+        it = Tag(name="IT")
+        tourney = Tag(name="турнир")
+        movie = Tag(name="кино")
+        yandex.tags = [lecture, it]
+        git.tags = [it]
+        tournament.tags = [tourney]
+        stalker.tags = [movie]
+        session.add_all([lecture, it, tourney, movie])
+
         session.add_all([
             Registration(event=yandex, user=anna),
             Registration(event=yandex, user=boris),
@@ -72,7 +83,7 @@ def main() -> None:
         ])
 
         session.commit()
-        print("Демо-данные загружены: 7 пользователей, 3 клуба, 3 аудитории, 5 мероприятий, 4 записи")
+        print("Демо-данные загружены: 7 пользователей, 3 клуба, 3 аудитории, 5 мероприятий, 4 записи, 4 тега")
 
 
 if __name__ == "__main__":

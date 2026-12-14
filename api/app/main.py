@@ -11,6 +11,18 @@ EVENTS = [
     {"id": 2, "title": "Турнир по шахматам", "club": "Шахматный клуб", "room": "Аудитория 311"}
 ]
 
+CLUBS = [
+    {"id": 1, "name": "IT-клуб", "description": "Лекции и мастер-классы по разработке"},
+    {"id": 2, "name": "Шахматный клуб", "description": "Турниры и разборы партий"},
+    {"id": 3, "name": "Киноклуб", "description": "Показы фильмов и обсуждения"},
+]
+
+ROOMS = [
+    {"id": 1, "name": "Аудитория 203", "building": "Главный корпус", "capacity": 40},
+    {"id": 2, "name": "Аудитория 311", "building": "Главный корпус", "capacity": 120},
+    {"id": 3, "name": "Коворкинг", "building": "Научная библиотека", "capacity": 25},
+]
+
 @app.get("/api/health")
 def health():
     return { "status": "ok" }
@@ -25,3 +37,21 @@ def get_event(event_id: int):
         if event["id"] == event_id:
             return event
     raise HTTPException(status_code=404, detail="Мероприятие не найдено")
+
+@app.get("/api/clubs")
+def list_clubs():
+    """Справочник клубов: из чего студент выбирает на афише."""
+    return CLUBS
+
+@app.get("/api/clubs/{club_id}")
+def get_club(club_id: int):
+    """Один клуб по id. Нет такого — 404, не число — 422 от FastAPI."""
+    for club in CLUBS:
+        if club["id"] == club_id:
+            return club
+    raise HTTPException(status_code=404, detail=f"Клуб с id={club_id} не найден")
+
+@app.get("/api/rooms")
+def list_rooms():
+    """Аудитории: id, название, корпус и вместимость."""
+    return ROOMS

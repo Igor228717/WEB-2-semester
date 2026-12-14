@@ -48,16 +48,39 @@ def check_business_rules(data: dict, event_id: int | None = None) -> None:
 
 @router.get("", response_model=EventPage, summary="Список мероприятий")
 def list_events(
-    club_id: Annotated[int | None, Query(description="Только мероприятия этого клуба")] = None,
+    club_id: Annotated[
+        int | None, Query(description="Только мероприятия этого клуба", examples=[1])
+    ] = None,
+    room_id: Annotated[
+        int | None, Query(description="Только мероприятия в этой аудитории", examples=[2])
+    ] = None,
+    q: Annotated[
+        str | None,
+        Query(
+            min_length=2,
+            max_length=50,
+            description="Поиск по подстроке в названии без учёта регистра: от 2 до 50 символов",
+            examples=["шахмат"],
+        ),
+    ] = None,
     date_from: Annotated[date | None, Query(description="Начиная с даты, включительно")] = None,
     date_to: Annotated[date | None, Query(description="По дату, включительно")] = None,
     page: Annotated[int, Query(ge=1, description="Номер страницы")] = 1,
     size: Annotated[int, Query(ge=1, le=100, description="Мероприятий на странице")] = 20,
 ):
-    """Мероприятия по возрастанию времени начала. Фильтры можно сочетать."""
+    """Мероприятия по возрастанию времени начала. Фильтры можно сочетать.
+
+    `total` считается после фильтров, но до пагинации. Запрос `q` короче двух
+    символов — 422: один символ совпадает почти со всеми названиями.
+    """
     events = sorted(storage.EVENTS.values(), key=lambda e: e["starts_at"])
     if club_id is not None:
         events = [e for e in events if e["club_id"] == club_id]
+    if room_id is not None:
+        events = [e for e in events if e["room_id"] == room_id]
+    if q is not None and q.strip():
+        needle = q.strip().casefold()
+        events = [e for e in events if needle in e["title"].casefold()]
     if date_from is not None:
         events = [e for e in events if e["starts_at"].date() >= date_from]
     if date_to is not None:

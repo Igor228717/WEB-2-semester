@@ -48,3 +48,19 @@ _event_ids = count(start=len(EVENTS) + 1)
 
 def next_event_id() -> int:
     return next(_event_ids)
+
+
+def club_by_name(name: str) -> dict | None:
+    """Клуб с таким названием без учёта регистра и пробелов по краям — или None."""
+    needle = name.strip().casefold()
+    for club in CLUBS.values():
+        if club["name"].strip().casefold() == needle:
+            return club
+    return None
+
+
+_club_ids = count(start=len(CLUBS) + 1)
+
+
+def next_club_id() -> int:
+    return next(_club_ids)

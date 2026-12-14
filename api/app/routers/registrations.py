@@ -56,6 +56,43 @@ def register(event_id: int, user: CurrentUser, session: SessionDep):
     return registration
 
 
+@router.delete(
+    "/me",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        **UNAUTHORIZED,
+        404: {"model": ErrorResponse, "description": "Мероприятия или активной записи нет"},
+        409: {"model": ErrorResponse, "description": "Мероприятие уже началось (BR-5)"},
+    },
+    summary="Отменить свою запись",
+)
+def cancel_my(event_id: int, user: CurrentUser, session: SessionDep):
+    """BR-5: отменить запись можно до начала мероприятия, место освобождается сразу.
+
+    Строка записи **не удаляется**: у неё меняется статус на `cancelled`. Поэтому
+    частичный уникальный индекс `registrations_one_active` перестаёт её учитывать,
+    и пользователь может записаться снова.
+    """
+    event = session.get(Event, event_id)
+    if event is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Мероприятие не найдено")
+    registration = session.scalars(
+        select(Registration).where(
+            Registration.event_id == event_id,
+            Registration.user_id == user.id,
+            Registration.status == "active",
+        )
+    ).first()
+    if registration is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Активной записи нет")
+    if event.starts_at <= datetime.now(timezone.utc):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Мероприятие уже началось — отменить запись нельзя"
+        )
+    registration.status = "cancelled"
+    session.commit()
+
+
 @router.get(
     "",
     response_model=list[Participant],

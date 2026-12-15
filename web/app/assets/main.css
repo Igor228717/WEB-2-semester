@@ -106,6 +106,24 @@ a.button { display: inline-block; text-decoration: none; }
 
 .register { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }
 .register__status { margin: 0; color: var(--accent-ink); font-weight: 600; }
+.event__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }
+.field__error { color: var(--warn); font-size: 0.875rem; font-weight: 400; }
+.field .form__hint { font-weight: 400; }
+
+.participants { margin-top: 40px; }
+.participants h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.participants__list {
+  list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;
+  counter-reset: participant;
+}
+.participants__item {
+  display: flex; justify-content: space-between; gap: 16px; counter-increment: participant;
+  padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.participants__item span::before {
+  content: counter(participant) ". "; color: var(--muted);
+}
+.participants__item time { color: var(--muted); }
 .badge {
   display: inline-block; margin: 0 0 16px; padding: 4px 12px; border-radius: 999px;
   background: #fdeee6; color: var(--warn); font-weight: 600;

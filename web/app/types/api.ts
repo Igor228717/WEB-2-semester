@@ -49,3 +49,20 @@ export interface MyRegistration {
   club: Club
   room: Room
 }
+
+export interface Participant {
+  user_id: number
+  full_name: string
+  created_at: string
+}
+
+/** Тело формы мероприятия: при создании нужен club_id, при изменении клуб не меняется. */
+export interface EventPayload {
+  title: string
+  description: string
+  room_id: number
+  starts_at: string
+  ends_at: string
+  capacity: number
+  club_id?: number
+}

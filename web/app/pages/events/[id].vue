@@ -22,6 +22,16 @@ const STATUS: Record<string, string> = {
   cancelled: 'Отменено',
 }
 
+// Статус меняется в потоке: отменили или отклонили — кнопка записи исчезает без перезагрузки.
+const liveStatus = useLiveStatus()
+const status = computed(() => {
+  const current = event.value
+  return current ? (liveStatus.value[current.id] ?? current.status) : ''
+})
+
+// «Сейчас смотрят»: свой поток на мероприятие, живёт только на этой странице.
+const { viewers } = useLiveViewers(() => String(route.params.id))
+
 const when = computed(() =>
     event.value ? `${formatDate(event.value.starts_at)}, ${formatTimeRange(event.value.starts_at, event.value.ends_at)}` : '',
 )
@@ -49,6 +59,7 @@ useSeoMeta({
 <template>
   <article v-if="event" class="event">
     <NuxtLink to="/" class="back">← Вся афиша</NuxtLink>
+    <p v-if="status !== 'published'" class="badge">{{ STATUS[status] ?? status }}</p>
     <p class="card__club">{{ event.club?.name }}</p>
     <h1>{{ event.title }}</h1>
 
@@ -62,7 +73,8 @@ useSeoMeta({
     </dl>
 
     <p class="event__description">{{ event.description }}</p>
+    <p class="event__viewers">Сейчас смотрят: {{ viewers ?? '…' }}</p>
 
-    <RegisterButton v-if="event.status === 'published'" :event="event" @changed="refresh()" />
+    <RegisterButton v-if="status === 'published'" :event="event" @changed="refresh()" />
   </article>
 </template>

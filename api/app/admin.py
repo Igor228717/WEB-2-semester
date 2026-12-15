@@ -108,12 +108,14 @@ class EventAdmin(ModelView, model=Event):
         Event.reject_reason: "Причина отклонения",
     }
 
-    async def _set_status(self, request: Request, new_status: str) -> RedirectResponse:
+    async def _set_status(
+        self, request: Request, new_status: str, allowed: tuple[str, ...]
+    ) -> RedirectResponse:
         pks = [pk for pk in request.query_params.get("pks", "").split(",") if pk]
         with SessionLocal() as session:
             for pk in pks:
                 event = session.get(Event, int(pk))
-                if event is not None and event.status == "pending":
+                if event is not None and event.status in allowed:
                     event.status = new_status
                     audit_log.info(
                         "audit action=%s identity=event pk=%s user_id=%s",
@@ -124,11 +126,15 @@ class EventAdmin(ModelView, model=Event):
 
     @action(name="publish", label="Опубликовать", confirmation_message="Опубликовать выбранные мероприятия?")
     async def publish(self, request: Request) -> RedirectResponse:
-        return await self._set_status(request, "published")
+        return await self._set_status(request, "published", ("pending",))
 
     @action(name="reject", label="Отклонить", confirmation_message="Отклонить выбранные мероприятия?")
     async def reject(self, request: Request) -> RedirectResponse:
-        return await self._set_status(request, "rejected")
+        return await self._set_status(request, "rejected", ("pending",))
+
+    @action(name="cancel", label="Отменить", confirmation_message="Отменить выбранные мероприятия?")
+    async def cancel(self, request: Request) -> RedirectResponse:
+        return await self._set_status(request, "cancelled", ("pending", "published"))
 
 
 class ClubAdmin(ModelView, model=Club):

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const user = useUser()
+const connected = useLiveConnection()
 
 async function logout() {
   await $fetch('/bff/logout', { method: 'POST' }).catch(() => {})
@@ -14,6 +15,11 @@ async function logout() {
       <NuxtLink to="/" class="header__logo">WEB-ОИС</NuxtLink>
       <span class="header__tagline">студенческая афиша</span>
       <nav class="header__nav">
+        <ClientOnly>
+          <span class="header__live" :class="connected ? 'header__live--on' : 'header__live--off'">
+            {{ connected ? '● на связи' : '○ переподключаемся…' }}
+          </span>
+        </ClientOnly>
         <template v-if="user">
           <NuxtLink v-if="user.role !== 'student'" to="/events/new">Создать</NuxtLink>
           <NuxtLink to="/me">Мои записи</NuxtLink>

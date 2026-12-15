@@ -116,3 +116,9 @@ a.button { display: inline-block; text-decoration: none; }
   display: inline-block; margin: 0 0 16px; padding: 4px 12px; border-radius: 999px;
   background: #fdeee6; color: var(--warn); font-weight: 600;
 }
+
+/* Поток: индикатор связи и счётчик зрителей */
+.header__live { font-size: 0.875rem; }
+.header__live--on { color: #7ee2a8; }
+.header__live--off { color: #8fa8bc; }
+.event__viewers { color: var(--muted); margin: 8px 0 0; }

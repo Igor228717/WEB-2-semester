@@ -44,6 +44,8 @@ a { color: var(--accent-ink); }
 }
 .card p { margin: 0; }
 .card__club { color: var(--accent-ink); font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.card__club a { color: inherit; text-decoration: none; }
+.card__club a:hover { text-decoration: underline; }
 .card__title { font-size: 1.25rem; margin: 4px 0 8px; }
 .card__title a { color: var(--ink); text-decoration: none; }
 .card__title a:hover { color: var(--accent-ink); }
